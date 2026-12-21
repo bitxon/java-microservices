@@ -12,6 +12,8 @@ server:
     appenders: [] # Disable default logging (response status)
 
 database:
+  minSize: 40 # default=10
+  initialSize: 40 # default=10
   maxSize: 40 # default=100
   driverClass: org.postgresql.Driver
   user: postgres
@@ -20,12 +22,17 @@ database:
   properties:
     hibernate.dialect: org.hibernate.dialect.PostgreSQLDialect
     hibernate.hbm2ddl.auto: create-drop
+    hibernate.generate_statistics: false # default=true (set by Dropwizard)
     #hibernate.show_sql: true
     #hibernate.hbm2ddl.import_files:
 
 exchangeClientConfig:
   basePath: 'http://localhost:8888/exchanges?currency='
   timeout: 5s # default=0.5s
+  connectionTimeout: 1s # default=0.5s
+  maxConnections: 200 # default=1024
+  maxConnectionsPerRoute: 200 # default=1024
+  keepAlive: 60s # default=0s, connections are not reused
 
 logging:
   level: INFO

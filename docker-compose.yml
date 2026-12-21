@@ -1,7 +1,7 @@
 services:
   db:
     container_name: db
-    image: postgres:18.1
+    image: postgres:18.7
     restart: always
     environment:
       - POSTGRES_DB=postgres
@@ -12,7 +12,7 @@ services:
 
   wiremock:
     container_name: wiremock
-    image: wiremock/wiremock:3.13.2
+    image: wiremock/wiremock:3.13.3
     ports:
       - "8888:8080"
     command: [ "--async-response-enabled=true", "--no-request-journal" ]

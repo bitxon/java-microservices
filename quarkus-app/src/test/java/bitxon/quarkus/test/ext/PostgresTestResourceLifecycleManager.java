@@ -13,7 +13,7 @@ public class PostgresTestResourceLifecycleManager implements QuarkusTestResource
 
     @Override
     public void init(Map<String, String> initArgs) {
-        postgreSQLContainer = (PostgreSQLContainer) new PostgreSQLContainer("postgres:18.1")
+        postgreSQLContainer = (PostgreSQLContainer) new PostgreSQLContainer("postgres:18.7")
             .withDatabaseName("testdb")
             .withUsername("postgres")
             .withPassword("postgres")

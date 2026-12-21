@@ -1,8 +1,8 @@
 plugins {
-    id("com.gradleup.shadow") version "9.2.1"
-    id("io.micronaut.application") version "4.6.1"
-    id("io.micronaut.test-resources") version "4.6.1"
-    id("io.micronaut.aot") version "4.6.1"
+    id("com.gradleup.shadow") version "9.6.1"
+    id("io.micronaut.application") version "5.1.0"
+    id("io.micronaut.test-resources") version "5.1.0"
+    id("io.micronaut.aot") version "5.1.0"
 }
 
 group = "bitxon.micronaut"
@@ -10,7 +10,7 @@ version = "1.0-SNAPSHOT"
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
+        languageVersion.set(JavaLanguageVersion.of(25))
     }
 }
 
@@ -21,7 +21,7 @@ repositories {
 dependencies {
     implementation(project(":common-api"))
     annotationProcessor("org.projectlombok:lombok")
-    annotationProcessor("org.mapstruct:mapstruct-processor:1.5.3.Final")
+    annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
     annotationProcessor("io.micronaut.data:micronaut-data-processor")
     annotationProcessor("io.micronaut:micronaut-http-validation")
     annotationProcessor("io.micronaut.validation:micronaut-validation-processor")
@@ -33,7 +33,7 @@ dependencies {
     implementation("io.micronaut.data:micronaut-data-hibernate-jpa")
     implementation("io.micronaut.sql:micronaut-jdbc-hikari")
     implementation("jakarta.annotation:jakarta.annotation-api")
-    implementation("org.mapstruct:mapstruct:1.5.3.Final")
+    implementation("org.mapstruct:mapstruct:1.6.3")
     compileOnly("org.projectlombok:lombok")
     runtimeOnly("ch.qos.logback:logback-classic")
     runtimeOnly("org.postgresql:postgresql")
@@ -41,15 +41,11 @@ dependencies {
     testImplementation("io.micronaut.test:micronaut-test-rest-assured")
     testImplementation("org.assertj:assertj-core")
     testImplementation("org.junit.jupiter:junit-jupiter-params")
-    testImplementation("org.testcontainers:junit-jupiter")
-    testImplementation("org.testcontainers:postgresql")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+    testImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation("org.testcontainers:testcontainers")
     testImplementation(project(":common-wiremock"))
-    testImplementation("org.wiremock:wiremock:3.13.2")
-    testImplementation("org.eclipse.jetty:jetty-servlet:11.0.26")        // wiremock dependency conflict workaround
-    testImplementation("org.eclipse.jetty:jetty-servlets:11.0.26")       // wiremock dependency conflict workaround
-    testImplementation("org.eclipse.jetty:jetty-webapp:11.0.26")         // wiremock dependency conflict workaround
-    testImplementation("org.eclipse.jetty.http2:http2-server:11.0.26")   // wiremock dependency conflict workaround
+    testImplementation("org.wiremock:wiremock-standalone:3.13.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -60,7 +56,7 @@ application {
 graalvmNative.toolchainDetection.set(false)
 
 micronaut {
-    version("4.10.3")
+    version("5.2.10")
     runtime("netty")
     testRuntime("junit5")
     processing {
@@ -82,5 +78,5 @@ micronaut {
 }
 
 tasks.named<io.micronaut.gradle.docker.NativeImageDockerfile>("dockerfileNative") {
-    jdkVersion = "21"
+    jdkVersion = "25"
 }

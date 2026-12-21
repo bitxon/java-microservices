@@ -10,6 +10,10 @@ management:
     port: 8081
 
 spring:
+  http:
+    clients:
+      connect-timeout: 1s
+      read-timeout: 5s
   jackson:
     deserialization:
       ACCEPT_SINGLE_VALUE_AS_ARRAY: true # not really necessary, but shows how to customize Jackson
@@ -20,6 +24,7 @@ spring:
     username: postgres
     password: postgres
   jpa:
+    open-in-view: false # default=true
     hibernate.ddl-auto: create-drop
     #show-sql: true
     properties:
@@ -28,7 +33,7 @@ spring:
 http:
   exchange-client:
     url: http://localhost:8888
-    read-timeout: 5s # default=infinite
+    max-connections: 200 # default=5 per route
 
 logging:
   level:

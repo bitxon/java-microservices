@@ -19,12 +19,12 @@ import org.testcontainers.utility.MountableFile;
 
 abstract class AbstractDropwizardTest {
 
-    static PostgreSQLContainer DB = (PostgreSQLContainer) new PostgreSQLContainer("postgres:18.1")
+    static PostgreSQLContainer DB = (PostgreSQLContainer) new PostgreSQLContainer("postgres:18.7")
         .withDatabaseName("testdb")
         .withUsername("postgres")
         .withPassword("postgres")
         .withInitScript("sql/db-test-data.sql");
-    static GenericContainer WIREMOCK = new GenericContainer("wiremock/wiremock:3.13.2")
+    static GenericContainer WIREMOCK = new GenericContainer("wiremock/wiremock:3.13.3")
         .withExposedPorts(8080)
         .withCopyFileToContainer(MountableFile.forClasspathResource("stubs"), "/home/wiremock")
         .waitingFor(Wait
