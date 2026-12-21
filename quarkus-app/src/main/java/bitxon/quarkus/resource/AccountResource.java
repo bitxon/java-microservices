@@ -38,7 +38,7 @@ public class AccountResource {
 
     @GET
     public List<Account> getAll() {
-        return dao.findAll().stream()
+        return dao.findAll().list().stream() // direct stream() returns duplicates because of join fetch
             .map(mapper::mapToApi)
             .collect(Collectors.toList());
     }
@@ -72,17 +72,25 @@ public class AccountResource {
         var recipient = dao.findByIdOptional(transfer.recipientId())
             .orElseThrow(() -> new ResourceNotFoundException("Recipient not found"));
 
-        var exchangeRateValue = exchangeClient.getExchangeRate(sender.getCurrency())
-            .rates().getOrDefault(recipient.getCurrency(), 1.0);
+        var senderWallet = sender.findWallet(transfer.currency())
+            .orElseThrow(() -> new ResourceNotFoundException("Sender wallet not found"));
 
-        sender.setMoneyAmount(sender.getMoneyAmount() - transfer.moneyAmount());
+        var recipientWallet = recipient.findWallet(transfer.currency())
+            .or(() -> recipient.findWallet(recipient.getPrimaryCurrency()))
+            .orElseThrow(() -> new ResourceNotFoundException("Recipient wallet not found"));
+
+        var exchangeRates = exchangeClient.getExchangeRate(transfer.currency()).rates();
+        var exchangeRateValue = Optional.ofNullable(exchangeRates.get(recipientWallet.getCurrency()))
+            .orElseThrow(() -> new IllegalStateException("Exchange rate not found"));
+
+        senderWallet.setMoneyAmount(senderWallet.getMoneyAmount() - transfer.moneyAmount());
         dao.save(sender);
 
         if (FAIL_TRANSFER.equals(dirtyTrick)) {
             throw new DirtyTrickException("Error during money transfer");
         }
 
-        recipient.setMoneyAmount(recipient.getMoneyAmount() + (int)(transfer.moneyAmount() * exchangeRateValue));
+        recipientWallet.setMoneyAmount(recipientWallet.getMoneyAmount() + (int)(transfer.moneyAmount() * exchangeRateValue));
         dao.save(recipient);
     }
 }

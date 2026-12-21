@@ -24,10 +24,13 @@ Values live in the code: app config files in `src/main/resources`, `run-*.sh`, b
 - HTTP client: connect/read timeout, max connections, connection reuse
 - JVM memory, Java version, Postgres and WireMock versions
 
-## Intentional problem
+## Intentional problems
 
-Transfer calls the exchange service inside an open transaction, holding a DB connection while waiting for the response.
-WireMock stubs are delayed to simulate a laggy network and reveal this under load. Both are here on purpose.
+All are here on purpose, do not fix:
+
+- Transfer calls the exchange service inside an open transaction, holding a DB connection while waiting for the response
+- Transfer calls the exchange service even when no conversion is needed, so every transfer has the same I/O cost
+- WireMock stubs are delayed to simulate a laggy network and reveal this under load
 
 ## Verify
 

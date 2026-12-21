@@ -6,12 +6,11 @@ import static org.hamcrest.Matchers.is;
 
 import org.junit.jupiter.api.Test;
 
-
 class GetAccountByIdMicronautTest extends AbstractMicronautTest {
 
     @Test
     void getById() {
-        var expectedId = 1;
+        var expectedId = 9;
 
         //@formatter:off
         given()
@@ -21,7 +20,11 @@ class GetAccountByIdMicronautTest extends AbstractMicronautTest {
         .then()
             .statusCode(200)
             .body("id", is(expectedId))
-            .body("dateOfBirth", is("1991-01-21"));
+            .body("dateOfBirth", is("1999-09-29"))
+            .body("primaryCurrency", is("USD"))
+            .body("wallets.size()", is(1))
+            .body("wallets[0].currency", is("EUR"))
+            .body("wallets[0].moneyAmount", is(50));
         //@formatter:on
     }
 
@@ -37,5 +40,4 @@ class GetAccountByIdMicronautTest extends AbstractMicronautTest {
             .body("errors", hasItem("Resource not found"));
         //@formatter:on
     }
-
 }

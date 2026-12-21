@@ -10,17 +10,21 @@ class GetAccountByIdSpringTest extends AbstractSpringTest {
 
     @Test
     void getById() {
-        var expectedId = 1;
+        var expectedId = 9;
 
         //@formatter:off
         given()
             .pathParam("id", expectedId)
-            .when()
+        .when()
             .get("/accounts/{id}")
-            .then()
+        .then()
             .statusCode(200)
             .body("id", is(expectedId))
-            .body("dateOfBirth", is("1991-01-21"));
+            .body("dateOfBirth", is("1999-09-29"))
+            .body("primaryCurrency", is("USD"))
+            .body("wallets.size()", is(1))
+            .body("wallets[0].currency", is("EUR"))
+            .body("wallets[0].moneyAmount", is(50));
         //@formatter:on
     }
 

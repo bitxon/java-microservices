@@ -14,7 +14,9 @@ public class AccountDaoHibernateImpl extends AbstractDAO<Account> implements Acc
     }
 
     public Optional<Account> findById(Long id) {
-        return Optional.ofNullable(get(id));
+        return namedTypedQuery("bitxon.dropwizard.db.model.Account.findById")
+            .setParameter("id", id)
+            .uniqueResultOptional();
     }
 
     public List<Account> findAll() {

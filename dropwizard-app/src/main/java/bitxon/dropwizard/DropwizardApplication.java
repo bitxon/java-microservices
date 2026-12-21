@@ -5,6 +5,7 @@ import bitxon.dropwizard.customization.ClasspathOrFileConfigurationSourceProvide
 import bitxon.dropwizard.db.AccountDao;
 import bitxon.dropwizard.db.AccountDaoHibernateImpl;
 import bitxon.dropwizard.db.model.Account;
+import bitxon.dropwizard.db.model.Wallet;
 import bitxon.dropwizard.errorhandler.DirtyTrickExceptionHandler;
 import bitxon.dropwizard.errorhandler.JerseyViolationExceptionHandler;
 import bitxon.dropwizard.errorhandler.ResourceNotFoundExceptionHandler;
@@ -76,7 +77,7 @@ public class DropwizardApplication extends Application<DropwizardConfiguration> 
     }
 
 
-    private final HibernateBundle<DropwizardConfiguration> hibernate = new HibernateBundle<>(Account.class) {
+    private final HibernateBundle<DropwizardConfiguration> hibernate = new HibernateBundle<>(Account.class, Wallet.class) {
 
         @Override
         public DataSourceFactory getDataSourceFactory(DropwizardConfiguration configuration) {
