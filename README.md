@@ -55,8 +55,11 @@ Response Body:
       "firstName": "John",
       "lastName": "Doe",
       "dateOfBirth": "2000-03-17",
-      "currency": "USD",
-      "moneyAmount": 78
+      "primaryCurrency": "USD",
+      "wallets": [
+         { "currency": "USD", "moneyAmount": 78 },
+         { "currency": "GBP", "moneyAmount": 40 }
+      ]
    }
 ]
 ```
@@ -79,8 +82,11 @@ Response Body:
    "firstName": "John",
    "lastName": "Doe",
    "dateOfBirth": "2000-03-17",
-   "currency": "USD",
-   "moneyAmount": 78
+   "primaryCurrency": "USD",
+   "wallets": [
+      { "currency": "USD", "moneyAmount": 78 },
+      { "currency": "GBP", "moneyAmount": 40 }
+   ]
 }
 ```
 
@@ -96,8 +102,11 @@ Request Body:
    "firstName": "John",
    "lastName": "Doe",
    "dateOfBirth": "2000-03-17",
-   "currency": "USD",
-   "moneyAmount": 78
+   "primaryCurrency": "USD",
+   "wallets": [
+      { "currency": "USD", "moneyAmount": 78 },
+      { "currency": "GBP", "moneyAmount": 40 }
+   ]
 }
 ```
 
@@ -109,15 +118,21 @@ Response Body:
    "firstName": "John",
    "lastName": "Doe",
    "dateOfBirth": "2000-03-17",
-   "currency": "USD",
-   "moneyAmount": 78
+   "primaryCurrency": "USD",
+   "wallets": [
+      { "currency": "USD", "moneyAmount": 78 },
+      { "currency": "GBP", "moneyAmount": 40 }
+   ]
 }
 ```
 
 </details>
 
 <details>
- <summary><code>POST</code> <code><b>/accounts/transfer</b></code> - Transfer money from one account to another</summary>
+ <summary><code>POST</code> <code><b>/accounts/transfers</b></code> - Transfer money from one account to another</summary>
+
+Money is taken from the sender wallet in the requested currency. It goes to the recipient wallet in the same currency,
+or is converted and goes to the primary wallet (`primaryCurrency`) if there is no such wallet.
 
 Request Header: (is being used to fail operation and check that transaction works)
 ```
@@ -129,6 +144,7 @@ Request Body:
 {
    "senderId": 1,
    "recipientId": 2,
+   "currency": "GBP",
    "moneyAmount": 100
 }
 ```
@@ -147,9 +163,9 @@ Diagram:
         participant DB as Database
         participant Api as Bank Api
 
-        User ->> App: POST /transfer
+        User ->> App: POST /transfers
         activate App
-        App ->> DB: Find accounts
+        App ->> DB: Find accounts with wallets
         deactivate App
         activate DB
         DB -->> App: Accounts
@@ -161,8 +177,8 @@ Diagram:
         Api -->> App: Exchange rate
         deactivate Api
         activate App
-        App ->> App: Update balance of accounts
-        App ->> DB: Save accounts
+        App ->> App: Update balance of wallets
+        App ->> DB: Save wallets
         deactivate App
         activate DB
         DB -->> App: Done

@@ -5,12 +5,14 @@ import static io.gatling.javaapi.http.HttpDsl.*;
 
 import java.time.LocalDate;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
+import gatling.utils.RandomUtils;
 import io.gatling.javaapi.core.ChainBuilder;
 import io.gatling.javaapi.core.FeederBuilder;
 import io.gatling.javaapi.core.ScenarioBuilder;
@@ -32,13 +34,14 @@ public class AppSimulation extends Simulation {
             "firstName", UUID.randomUUID().toString().replace("-", ""),
             "lastName", UUID.randomUUID().toString().replace("-", ""),
             "dateOfBirth", LocalDate.of(1990, 1, 1),
-            "currency", "USD",
             "moneyAmount", 340
         )
     ).iterator();
 
     static Iterator<Map<String, Object>> feederTransfer = Stream.generate((Supplier<Map<String, Object>>) () ->
         Map.of(
+            // Sender has both wallets, recipient has no EUR: EUR is converted and goes to primary wallet
+            "currency", RandomUtils.peekRandom(List.of("USD", "EUR")),
             "moneyAmount", new Random().nextInt(100)
         )
     ).iterator();
@@ -48,7 +51,7 @@ public class AppSimulation extends Simulation {
 
     //-----------------------------------------------------------------------------------------------------------------
 
-    private static ChainBuilder postAccount(String sessionFieldNameForId) {
+    private static ChainBuilder postAccount(String sessionFieldNameForId, String secondCurrency) {
         return feed(feederPost).exec(http("Create")
             .post("/accounts")
             .header("Content-Type", "application/json")
@@ -58,10 +61,13 @@ public class AppSimulation extends Simulation {
                     "firstName": "#{firstName}",
                     "lastName": "#{lastName}",
                     "dateOfBirth": "#{dateOfBirth}",
-                    "currency": "#{currency}",
-                    "moneyAmount": #{moneyAmount}
+                    "primaryCurrency": "USD",
+                    "wallets": [
+                        { "currency": "USD", "moneyAmount": #{moneyAmount} },
+                        { "currency": "%s", "moneyAmount": #{moneyAmount} }
+                    ]
                 }
-                """))
+                """.formatted(secondCurrency)))
             .check(status().is(200))
             .check(jsonPath("$.id").saveAs(sessionFieldNameForId))
         );
@@ -77,8 +83,7 @@ public class AppSimulation extends Simulation {
                     "firstName": "#{firstName}",
                     "lastName": "#{lastName}",
                     "dateOfBirth": "#{dateOfBirth}",
-                    "currency": "#{currency}",
-                    "moneyAmount": #{moneyAmount}
+                    "wallets": [{ "currency": "#{currency}", "moneyAmount": #{moneyAmount} }]
                 }
                 """))
             .check(status().in(400, 422))
@@ -107,6 +112,7 @@ public class AppSimulation extends Simulation {
                 {
                     "senderId": "#{senderId}",
                     "recipientId": "#{recipientId}",
+                    "currency": "#{currency}",
                     "moneyAmount": #{moneyAmount}
                 }
                 """))
@@ -121,14 +127,14 @@ public class AppSimulation extends Simulation {
     );
 
     ScenarioBuilder scenarioGetOne = scenario("Get One - Scenario").exec(
-        postAccount("id").exitHereIfFailed(),
+        postAccount("id", "EUR").exitHereIfFailed(),
         getOneAccountById()
     );
 
     ScenarioBuilder scenarioTransfer = scenario("Transfer - Scenario").exec(
         repeat(REQUESTS_PER_USER).on(exec(
-            postAccount("senderId").exitHereIfFailed(),
-            postAccount("recipientId").exitHereIfFailed(),
+            postAccount("senderId", "EUR").exitHereIfFailed(),
+            postAccount("recipientId", "GBP").exitHereIfFailed(),
             postTransfer()
         ))
     );
