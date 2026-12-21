@@ -1,16 +1,18 @@
 plugins {
     java
-    id("io.quarkus") version "3.30.1"
+    id("io.quarkus") version "4.0.2.1"
 }
 
-extra["quarkus.package.jar.type"] = "uber-jar" // ['fast-jar', 'uber-jar', 'mutable-jar']
+quarkus {
+    quarkusBuildProperties.put("quarkus.package.jar.type", "uber-jar") // ['fast-jar', 'uber-jar', 'mutable-jar']
+}
 
 group = "bitxon.quarkus"
 version = "1.0-SNAPSHOT"
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
+        languageVersion.set(JavaLanguageVersion.of(25))
     }
 }
 
@@ -20,10 +22,10 @@ repositories {
 }
 
 dependencies {
-    annotationProcessor("org.projectlombok:lombok:1.18.36")
-    annotationProcessor("org.mapstruct:mapstruct-processor:1.5.3.Final")
+    annotationProcessor("org.projectlombok:lombok:1.18.48")
+    annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
     implementation(project(":common-api"))
-    implementation(enforcedPlatform("io.quarkus.platform:quarkus-bom:3.30.1"))
+    implementation(enforcedPlatform("io.quarkus.platform:quarkus-bom:4.0.2.1"))
     implementation("io.quarkus:quarkus-arc")
     implementation("io.quarkus:quarkus-rest-jackson")
     implementation("io.quarkus:quarkus-rest-client-jackson")
@@ -31,14 +33,14 @@ dependencies {
     implementation("io.quarkus:quarkus-hibernate-validator")
     implementation("io.quarkus:quarkus-hibernate-orm-panache")
     implementation("io.quarkus:quarkus-jdbc-postgresql")
-    implementation("org.mapstruct:mapstruct:1.5.3.Final")
-    compileOnly("org.projectlombok:lombok:1.18.36")
-    testImplementation("io.quarkus:quarkus-junit5")
+    implementation("org.mapstruct:mapstruct:1.6.3")
+    compileOnly("org.projectlombok:lombok:1.18.48")
+    testImplementation("io.quarkus:quarkus-junit")
     testImplementation("io.rest-assured:rest-assured")
-    testImplementation("org.testcontainers:junit-jupiter")
-    testImplementation("org.testcontainers:postgresql")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+    testImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation("org.testcontainers:testcontainers")
-    testImplementation("org.wiremock:wiremock:3.13.2")
+    testImplementation("org.wiremock:wiremock-standalone:3.13.3")
     testImplementation(project(":common-wiremock"))
 }
 

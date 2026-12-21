@@ -39,6 +39,11 @@ build/
 ### VS Code ###
 .vscode/
 
+### Zed / Eclipse JDT LS ###
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
 ### Mac OS ###
 .DS_Store
 

@@ -1,7 +1,7 @@
 plugins {
     java
     application
-    id("com.gradleup.shadow") version "9.2.1"
+    id("com.gradleup.shadow") version "9.6.1"
 }
 
 group = "bitxon.dropwizard"
@@ -9,7 +9,7 @@ version = "1.0-SNAPSHOT"
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
+        languageVersion.set(JavaLanguageVersion.of(25))
     }
 }
 
@@ -19,29 +19,30 @@ repositories {
 
 dependencies {
     implementation(project(":common-api"))
-    implementation(enforcedPlatform("io.dropwizard:dropwizard-bom:5.0.0"))
+    implementation(enforcedPlatform("io.dropwizard:dropwizard-bom:5.0.2"))
     implementation("io.dropwizard:dropwizard-core")
     implementation("io.dropwizard:dropwizard-client")
     implementation("io.dropwizard:dropwizard-validation")
     implementation("io.dropwizard:dropwizard-hibernate")
     implementation("org.mapstruct:mapstruct:1.6.3")
 
-    annotationProcessor("org.projectlombok:lombok:1.18.42")
+    annotationProcessor("org.projectlombok:lombok:1.18.48")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
 
-    compileOnly("org.projectlombok:lombok:1.18.42")
+    compileOnly("org.projectlombok:lombok:1.18.48")
 
-    runtimeOnly("org.postgresql:postgresql:42.7.8")
+    runtimeOnly("org.postgresql:postgresql:42.7.15")
 
     testImplementation("io.dropwizard:dropwizard-testing")
     testImplementation(project(":common-wiremock"))
-    testImplementation(platform("org.testcontainers:testcontainers-bom:2.0.2"))
-    testImplementation("org.wiremock:wiremock:3.13.2")
+    testImplementation(platform("org.testcontainers:testcontainers-bom:2.0.5"))
+    testImplementation("org.wiremock:wiremock-standalone:3.13.3")
     testImplementation("org.testcontainers:testcontainers")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-postgresql")
-    testImplementation("org.assertj:assertj-core:3.27.6")
-    testImplementation("io.rest-assured:rest-assured:5.5.6")
+    testImplementation("org.assertj:assertj-core:3.27.7")
+    testImplementation("io.rest-assured:rest-assured:7.0.1")
+    testImplementation("io.rest-assured:json-path-gpath:7.0.1")
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("org.junit.jupiter:junit-jupiter-params")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -66,6 +67,8 @@ tasks.jar {
 }
 
 tasks.shadowJar {
+    // Shadow drops duplicate META-INF/services files by default, Dropwizard needs them merged
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
     mergeServiceFiles()
     exclude("META-INF/*.DSA", "META-INF/*.RSA", "META-INF/*.SF")
 }

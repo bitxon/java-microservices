@@ -1,6 +1,6 @@
 plugins {
     java
-    id("org.springframework.boot") version "4.0.0"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
 }
 
@@ -9,7 +9,7 @@ version = "1.0-SNAPSHOT"
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
+        languageVersion.set(JavaLanguageVersion.of(25))
     }
 }
 
@@ -23,14 +23,6 @@ repositories {
     mavenCentral()
 }
 
-extra["springCloudVersion"] = "2025.1.0"
-
-dependencyManagement {
-    imports {
-        mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
-    }
-}
-
 dependencies {
     implementation(project(":common-api"))
     implementation("org.springframework.boot:spring-boot-starter-web")
@@ -38,6 +30,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation("org.apache.httpcomponents.client5:httpclient5")
     implementation("org.mapstruct:mapstruct:1.6.3")
 
     annotationProcessor("org.projectlombok:lombok")
@@ -49,16 +42,17 @@ dependencies {
 
     if (System.getProperty("os.arch") == "aarch64") {
         //TODO find better way to do it conditionally
-        runtimeOnly("io.netty:netty-resolver-dns-native-macos:4.1.92.Final:osx-aarch_64")
+        runtimeOnly("io.netty:netty-resolver-dns-native-macos:4.2.22.Final:osx-aarch_64")
     }
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
-    testImplementation("org.springframework.cloud:spring-cloud-starter-contract-stub-runner")
+    testImplementation("org.wiremock:wiremock-standalone:3.13.3")
     testImplementation(project(":common-wiremock"))
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-postgresql")
-    testImplementation("io.rest-assured:rest-assured:6.0.0")
+    testImplementation("io.rest-assured:rest-assured:7.0.1")
+    testImplementation("io.rest-assured:json-path-gpath:7.0.1")
 }
 
 tasks.withType<Test> {

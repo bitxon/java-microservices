@@ -14,7 +14,10 @@ micronaut:
     services:
       exchange-client:
         url: "http://localhost:8888"
+        connect-timeout: 1s
         read-timeout: 5s # default=10s
+        pool:
+          max-concurrent-http1-connections: 200 # default=1000
 endpoints:
   all:
     port: 8081
